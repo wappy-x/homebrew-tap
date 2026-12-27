@@ -1,9 +1,9 @@
 class Vade < Formula
   desc "Exact pure-Rust LLM inference engine (macOS Apple Silicon controller CLI)"
   homepage "https://vade.lol/"
-  url "https://dl.vade.lol/vade/main/vade-2.2.0-5cba5af-macos-arm64.tar.gz"
-  version "2.2.0"
-  sha256 "2185d73d31795ae353e11c111de67cd009361c4e4bf2758894939f34d0541c19"
+  url "https://dl.vade.lol/vade/main/vade-2.3.0-da02e38-macos-arm64.tar.gz"
+  version "2.3.0"
+  sha256 "dff1531a84f817cc726b511b9c53e15caa425d4cb306a67b47691046bf5091f1"
   license :cannot_represent
 
   depends_on arch: :arm64
@@ -28,20 +28,39 @@ class Vade < Formula
   end
 
   def caveats
-    <<~EOS
-      This formula installs the Vade 2.2.0 macOS Apple Silicon remote controller
+    <<~'EOS'
+      This formula installs the Vade 2.3.0 macOS Apple Silicon remote controller
       bundle (vade, vade-harness, and vade-gateway) for macOS 14.0 (Sonoma) or
-      newer. Local Apple Silicon Metal GPU serving is not included in Vade 2.2.
+      newer. Local Apple Silicon Metal GPU serving is not included in Vade 2.3.
 
-      Install the matching Vade 2.2.0 release on each Linux NVIDIA Blackwell GPU
-      server using the official curl installer (Homebrew is not used on Linux
-      because each Blackwell GPU architecture ships a dedicated sealed CUDA build
-      verified at install time for compute capability, CUDA 13.0+ driver, and
-      glibc compatibility):
-        curl -fsSL https://vade.lol/install.sh | sh
+      On each Linux server, follow the verified installer steps at
+      https://vade.lol/docs/#quickstart-steps
+      Compare the installer SHA-256 with the release notes before running it.
+      In each shell on the Linux host, run
+        export PATH="${VADE_HOME:-$HOME/.vade}/bin:$PATH"
+        vade --version
 
-      Supported Linux NVIDIA Blackwell GPUs in Vade 2.2: DGX Spark (GB10),
-      RTX 5090, and RTX PRO 6000 (datacenter B200/B300 moves to enterprise roadmap).
+      The installer may suggest Inkling 2 Mini. Run only the download command
+      for the model you chose.
+
+      Homebrew installs the controller only (no separate vade setup needed for
+      preinstalled Sparks). For DeepSeek-V4.1-Flash, allow about 510 GB per
+      Spark and run on each one:
+        vade pull deepseek
+
+      On the Mac, replace these aliases with your passwordless SSH names in
+      cable order and launch the cluster and detached tunnel (127.0.0.1:18080):
+        vade cable --hosts spark-a,spark-b,spark-c,spark-d &&
+        vade up deepseek --sparks spark-a,spark-b,spark-c,spark-d
+
+      Try one direct reply on the Mac, and stop the cluster with vade down:
+        vade chat --direct --thinking off --prompt "Say hello."
+
+      For a single Linux PC, the installer selects the same build for an RTX
+      5090 and an RTX PRO 6000 Blackwell. The test shown in the release notes
+      used an RTX 5090. To try one short text request, start the server on
+      the PC, keep the terminal open and follow the RTX steps in the docs.
+        vade pull inkling && vade up inkling --context 4096
 
       Docs: https://vade.lol/docs/
       Changelog: https://vade.lol/changelog/
