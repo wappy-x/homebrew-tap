@@ -33,15 +33,11 @@ class Vade < Formula
       bundle (vade, vade-harness, and vade-gateway) for macOS 14.0 (Sonoma) or
       newer. Local Apple Silicon Metal GPU serving is not included in Vade 2.3.
 
-      On each Linux server, follow the verified installer steps at
-      https://vade.lol/docs/#quickstart-steps
-      Compare the installer SHA-256 with the release notes before running it.
-      In each shell on the Linux host, run
+      On each Linux server, install Vade with:
+        curl -fsSL https://vade.lol/install.sh | sh
+      Then add Vade to your PATH in each Linux shell:
         export PATH="${VADE_HOME:-$HOME/.vade}/bin:$PATH"
         vade --version
-
-      The installer may suggest Inkling 2 Mini. Run only the download command
-      for the model you chose.
 
       Homebrew installs the controller only (no separate vade setup needed for
       preinstalled Sparks). For DeepSeek-V4.1-Flash, allow about 510 GB per
@@ -56,10 +52,8 @@ class Vade < Formula
       Try one direct reply on the Mac, and stop the cluster with vade down:
         vade chat --direct --thinking off --prompt "Say hello."
 
-      For a single Linux PC, the installer selects the same build for an RTX
-      5090 and an RTX PRO 6000 Blackwell. The test shown in the release notes
-      used an RTX 5090. To try one short text request, start the server on
-      the PC, keep the terminal open and follow the RTX steps in the docs.
+      For a single Linux PC (RTX 5090 or RTX PRO 6000 Blackwell), start the
+      server on the PC and keep the terminal open:
         vade pull inkling && vade up inkling --context 4096
 
       Docs: https://vade.lol/docs/

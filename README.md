@@ -7,7 +7,7 @@ Vade 2.3.0 is a standalone pure-Rust LLM inference engine built on Rust `std` on
 - **Model-recommended sampling defaults:** Requests that omit `temperature` (or pass `null`) use the checkpoint's `generation_config.json` over family defaults, with `reasoning_effort` set to `high` and a deterministic request-derived seed.
 - **Byte-exact legacy greedy path:** Explicit `temperature: 0` preserves the v2.2.0 greedy output token for token.
 - **Default port `18080`**. Use `127.0.0.1:18080` for a local server or a managed cluster. When running a separate gateway on the same machine, give it another port such as `18081`.
-- **SHA-256 pinned installer:** Linux installs verify the installer checksum and refuse bare shell pipes.
+- **Single-line installer with archive verification:** Install on Linux or macOS with `curl -fsSL https://vade.lol/install.sh | sh`. The installer verifies every platform release archive SHA-256 before unpacking.
 
 ## Supported Models in Vade 2.3.0
 
@@ -17,7 +17,6 @@ Vade 2.3.0 is a standalone pure-Rust LLM inference engine built on Rust `std` on
 | **Inkling 2 Mini** | One DGX Spark, or a Linux PC with an RTX 5090 or RTX PRO 6000 Blackwell (`--context 4096` for a short request) |
 | **Inkling 2 Small** | 4x DGX Spark (GB10) only |
 | **Qwen4-35B-A3B** | FP8 on 1, 2, or 4 DGX Sparks; NVFP4 on 1 DGX Spark only |
-| **Qwen3.8 Flash-Next** | 1 to 2 DGX Sparks |
 | **olmOCR 2 preview** (`vade ocr`) | 1x DGX Spark |
 
 ## Install on macOS (Apple Silicon Controller)
@@ -64,42 +63,20 @@ Wait for the command to return. The controller opens the detached tunnel on `127
 
 ## Install and Run on Linux NVIDIA Blackwell GPU Servers
 
-Linux GPU servers use the SHA-256 pinned installer instead of Homebrew. Each Blackwell target ships a dedicated sealed CUDA build verified at install time for GPU compute capability, CUDA 13.0+ driver, glibc compatibility, and archive SHA-256.
+Linux GPU servers use the official shell installer instead of Homebrew. Each Blackwell target ships a dedicated sealed CUDA build verified at install time for GPU compute capability, CUDA 13.0+ driver, glibc compatibility, and archive SHA-256.
 
 Supported Linux targets in Vade 2.3.0:
 
 - **DGX Spark (GB10):** `linux-aarch64-gb10` (Ubuntu 24.04 or later; 1 to 4 Sparks over direct RDMA; Inkling 2 Small runs on 4 Sparks)
-- The Linux PC installer selects `linux-x86_64-sm120a` for an **RTX 5090 or RTX PRO 6000 Blackwell**. The RTX 5090 test used `Inkling 2 Mini` at `--context 4096` and `vade-v2-verify` with `Inkling 2 Mini` at 512 tokens.
+- **Linux RTX 5090 / RTX PRO 6000 Blackwell:** `linux-x86_64-sm120a` (x86-64-v3 CPU, compatible glibc, CUDA 13.0+ driver; runs Inkling 2 Mini with `--context 4096` for a short text request, 8,192+ for coding chat)
 
-Check that `nvidia-smi` shows an idle GPU and a driver supporting CUDA 13.0 or later (on a PC, confirm `x86-64-v3`, compatible glibc, and the supported GPU at index 0). Compare the pin below with the [independent release record](https://vade.lol/changelog/#v2-3-0-files), then download, verify SHA-256, and install on each Linux GPU server:
+Check that `nvidia-smi` shows an idle GPU and a driver supporting CUDA 13.0 or later (on a PC, confirm `x86-64-v3`, compatible glibc, and the supported GPU at index 0), then install on each Linux GPU server:
 
 ```bash
-(
-  set -eu
-  umask 077
-  for tool in curl mktemp sh; do
-    command -v "$tool" >/dev/null || { echo "Install $tool first." >&2; exit 1; }
-  done
-  tmp=$(mktemp -d "${TMPDIR:-/tmp}/vade.XXXXXXXX") || exit 1
-  trap 'rm -f "$tmp/vade-install.sh"; rmdir "$tmp"' EXIT
-  trap 'exit 1' HUP INT TERM
-  cd "$tmp" || exit 1
-  curl -qfsSL --proto '=https' --proto-redir '=https' --max-time 60 --max-filesize 1048576 \
-    https://dl.vade.lol/vade/main/install-2.3.0.sh -o vade-install.sh || exit 1
-  pin=efc8b21a237b1dd2732a950e1bd97b5f6d99c54072b6306becc1ec3f89e8bae1
-  if command -v sha256sum >/dev/null; then
-    printf '%s  vade-install.sh\n' "$pin" | sha256sum -c - || exit 1
-  elif command -v shasum >/dev/null; then
-    printf '%s  vade-install.sh\n' "$pin" | shasum -a 256 -c - || exit 1
-  else
-    echo "Install sha256sum or shasum first." >&2
-    exit 1
-  fi
-  VADE_INSTALLER_SHA256="$pin" sh vade-install.sh
-)
+curl -fsSL https://vade.lol/install.sh | sh
 ```
 
-After installation, run `export PATH="${VADE_HOME:-$HOME/.vade}/bin:$PATH"` in each Linux shell and confirm `vade --version`. The installer may suggest Inkling 2 Mini. Run only the download command for the model you chose.
+After installation, run `export PATH="${VADE_HOME:-$HOME/.vade}/bin:$PATH"` in each Linux shell and confirm `vade --version`.
 
 ### Quick Start on a Linux RTX 5090 or RTX PRO 6000 Blackwell PC
 
@@ -123,11 +100,9 @@ Look for `delta.content`. Omit sampling fields for model-recommended settings an
 
 ## SHA-256 Verification
 
-- `Formula/vade.rb` pins the SHA-256 of the **macOS Apple Silicon controller archive** only.
-- `https://dl.vade.lol/vade/main/SHA256SUMS` publishes the SHA-256 checksums for all platform release tarballs (`macos-arm64`, `linux-aarch64-gb10`, `linux-x86_64-sm120a`).
+- `Formula/vade.rb` pins the SHA-256 of the **macOS Apple Silicon controller archive** (`vade-2.3.0-da02e38-macos-arm64.tar.gz`).
+- `https://dl.vade.lol/vade/main/SHA256SUMS` and the [v2.3.0 release notes](https://vade.lol/changelog/#v2-3-0-files) publish the SHA-256 checksums for all platform release tarballs (`macos-arm64`, `linux-aarch64-gb10`, `linux-x86_64-sm120a`) and the installer script.
 - Each unpacked bundle's `MANIFEST` hashes its individual bundle members.
-
-Compare the installer pin with the [independent release record](https://vade.lol/changelog/#v2-3-0-files). Use the [verified download command](#install-and-run-on-linux-nvidia-blackwell-gpu-servers) above. It picks `sha256sum` or `shasum` and stops on a mismatch. The checksum beside the download alone cannot establish the trusted pin.
 
 ## Links
 
