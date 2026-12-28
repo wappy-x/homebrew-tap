@@ -1,15 +1,15 @@
-# Homebrew Tap for Vade 2.3.0
+# Homebrew Tap for Vade 2.3.1
 
-Vade 2.3.0 is a standalone pure-Rust LLM inference engine built on Rust `std` only (no third-party crates, Docker, Python, or `sudo`). It serves untouched official checkpoints with bit-exact raw token IDs across repeats, batch sizes, prefix caching, speculative drafting, and multi-GPU runs.
+Vade 2.3.1 is a standalone pure-Rust LLM inference engine built on Rust `std` only (no third-party crates, Docker, Python, or `sudo`). It serves untouched official checkpoints with bit-exact raw token IDs across repeats, batch sizes, prefix caching, speculative drafting, and multi-GPU runs.
 
-## What Is New in Vade 2.3.0
+## What Is New in Vade 2.3.1
 
-- **Model-recommended sampling defaults:** Requests that omit `temperature` (or pass `null`) use the checkpoint's `generation_config.json` over family defaults, with `reasoning_effort` set to `high` and a deterministic request-derived seed.
-- **Byte-exact legacy greedy path:** Explicit `temperature: 0` preserves the v2.2.0 greedy output token for token.
-- **Default port `18080`**. Use `127.0.0.1:18080` for a local server or a managed cluster. When running a separate gateway on the same machine, give it another port such as `18081`.
-- **Single-line installer with archive verification:** Install on Linux or macOS with `curl -fsSL https://vade.lol/install.sh | sh`. The installer verifies every platform release archive SHA-256 before unpacking.
+- **Direct piped installer with automatic bundle verification:** Install on Linux or macOS with `curl -fsSL https://vade.lol/install.sh | sh`. The installer checks every platform archive SHA-256 automatically and supports optional `VADE_INSTALLER_SHA256` pinning on saved copies.
+- **Serving, CLI, and gateway hardening:** Improved deadline handling, spawn-refusal cleanup, model-switch recovery, full prefix-pool behavior, and consistent loopback port `18080` defaults.
+- **Exactness and determinism hardening:** Consolidated canonical quiet-NaN BF16 math, exact token replay and sampling PRNG coverage, continuous-batching and paged-KV determinism guards, and sealed bundle verification checks. All uncertified speedups remain opt-in and off by default.
+- **Model-recommended sampling defaults (from v2.3.0):** Requests that omit `temperature` (or pass `null`) use the checkpoint's `generation_config.json` over family defaults, with `reasoning_effort` set to `high` and a deterministic request-derived seed; explicit `temperature: 0` preserves greedy decoding token for token.
 
-## Supported Models in Vade 2.3.0
+## Supported Models in Vade 2.3.1
 
 | Model | Target Hardware |
 | --- | --- |
@@ -65,7 +65,7 @@ Wait for the command to return. The controller opens the detached tunnel on `127
 
 Linux GPU servers use the official shell installer instead of Homebrew. Each Blackwell target ships a dedicated sealed CUDA build verified at install time for GPU compute capability, CUDA 13.0+ driver, glibc compatibility, and archive SHA-256.
 
-Supported Linux targets in Vade 2.3.0:
+Supported Linux targets in Vade 2.3.1:
 
 - **DGX Spark (GB10):** `linux-aarch64-gb10` (Ubuntu 24.04 or later; 1 to 4 Sparks over direct RDMA; Inkling 2 Small runs on 4 Sparks)
 - **Linux RTX 5090 / RTX PRO 6000 Blackwell:** `linux-x86_64-sm120a` (x86-64-v3 CPU, compatible glibc, CUDA 13.0+ driver; runs Inkling 2 Mini with `--context 4096` for a short text request, 8,192+ for coding chat)
@@ -100,8 +100,8 @@ Look for `delta.content`. Omit sampling fields for model-recommended settings an
 
 ## SHA-256 Verification
 
-- `Formula/vade.rb` pins the SHA-256 of the **macOS Apple Silicon controller archive** (`vade-2.3.0-da02e38-macos-arm64.tar.gz`).
-- `https://dl.vade.lol/vade/main/SHA256SUMS` and the [v2.3.0 release notes](https://vade.lol/changelog/#v2-3-0-files) publish the SHA-256 checksums for all platform release tarballs (`macos-arm64`, `linux-aarch64-gb10`, `linux-x86_64-sm120a`) and the installer script.
+- `Formula/vade.rb` pins the SHA-256 of the **macOS Apple Silicon controller archive** (`vade-2.3.1-4df55d8-macos-arm64.tar.gz`).
+- `https://dl.vade.lol/vade/main/SHA256SUMS` and the [v2.3.1 release notes](https://vade.lol/changelog/#v2-3-1-files) publish the SHA-256 checksums for all platform release tarballs (`macos-arm64`, `linux-aarch64-gb10`, `linux-x86_64-sm120a`) and the installer script.
 - Each unpacked bundle's `MANIFEST` hashes its individual bundle members.
 
 ## Links

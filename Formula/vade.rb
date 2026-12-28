@@ -1,9 +1,9 @@
 class Vade < Formula
   desc "Exact pure-Rust LLM inference engine (macOS Apple Silicon controller CLI)"
   homepage "https://vade.lol/"
-  url "https://dl.vade.lol/vade/main/vade-2.3.0-da02e38-macos-arm64.tar.gz"
-  version "2.3.0"
-  sha256 "dff1531a84f817cc726b511b9c53e15caa425d4cb306a67b47691046bf5091f1"
+  url "https://dl.vade.lol/vade/main/vade-2.3.1-4df55d8-macos-arm64.tar.gz"
+  version "2.3.1"
+  sha256 "d28bfd277b3f813e01c5070375edeee01fdbedd8af8300192463f0957248bb41"
   license :cannot_represent
 
   depends_on arch: :arm64
@@ -29,7 +29,7 @@ class Vade < Formula
 
   def caveats
     <<~'EOS'
-      This formula installs the Vade 2.3.0 macOS Apple Silicon remote controller
+      This formula installs the Vade 2.3.1 macOS Apple Silicon remote controller
       bundle (vade, vade-harness, and vade-gateway) for macOS 14.0 (Sonoma) or
       newer. Local Apple Silicon Metal GPU serving is not included in Vade 2.3.
 
